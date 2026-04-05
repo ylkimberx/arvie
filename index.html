@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Grade Management System</title>
+
+<style>
+
+/* BODY */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* TITLE */
+h1 {
+    color: #1e3c72;
+    text-align: center;
+}
+
+/* CONTAINER */
+.container {
+    width: 100%;
+    max-width: 1000px;
+    background: rgba(255,255,255,0.95);
+    padding: 25px;
+    border-radius: 25px;
+}
+
+/* CENTER BOX */
+.center-box {
+    max-width: 500px;
+    margin: auto;
+    background: rgba(255,255,255,0.9);
+    padding: 20px;
+    border-radius: 20px;
+}
+
+/* ✅ STUDENT NAME FULL WIDTH */
+#studentName {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #2a5298;
+    margin-bottom: 15px;
+}
+
+/* SUBJECTS */
+.subjects {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.subject-row {
+    display: flex;
+    gap: 12px;
+}
+
+/* LABEL */
+.label-box {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #2a5298;
+    background: #eef3ff;
+}
+
+/* INPUT */
+.subject-grade {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #2a5298;
+}
+
+/* BUTTON */
+button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    color: white;
+    font-weight: bold;
+}
+
+/* RESULT */
+.result {
+    text-align: center;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+/* TABLE SECTION */
+.records-section {
+    margin-top: 30px;
+}
+
+.records-title {
+    text-align: center;
+    font-size: 22px;
+}
+
+/* ✅ SAFE TABLE FOR MOBILE */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    min-width: 750px; /* important para hindi magsiksikan */
+    border-collapse: collapse;
+}
+
+/* HEADER */
+th {
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    color: white;
+}
+
+/* CELLS */
+th, td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ccc;
+}
+
+/* DELETE BUTTON */
+.del-btn {
+    background: crimson;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: none;
+}
+
+/* MOBILE FIX */
+@media(max-width:720px){
+
+    .subject-row {
+        flex-direction: column;
+    }
+
+    table {
+        min-width: 700px; /* scroll instead of sira */
+    }
+
+    th, td {
+        font-size: 11px;
+        padding: 6px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Advanced Grade Management System</h1>
+
+<div class="center-box">
+
+<input type="text" id="studentName" placeholder="👤 Student Name">
+
+<div class="subjects">
+
+<div class="subject-row">
+<div class="label-box">🧠 Quiz (20%)</div>
+<input class="subject-grade">
+</div>
+
+<div class="subject-row">
+<div class="label-box">🔬 Laboratory (30%)</div>
+<input class="subject-grade">
+</div>
+
+<div class="subject-row">
+<div class="label-box">📂 Assignment (10%)</div>
+<input class="subject-grade">
+</div>
+
+<div class="subject-row">
+<div class="label-box">📆 Attendance (10%)</div>
+<input class="subject-grade">
+</div>
+
+<div class="subject-row">
+<div class="label-box">🧪 Exam (30%)</div>
+<input class="subject-grade">
+</div>
+
+</div>
+
+<button onclick="compute()">Compute & Save</button>
+
+<div class="result" id="final">Final Grade: --</div>
+
+</div>
+
+<div class="records-section">
+<div class="records-title"><b>📋 Student Records</b></div>
+
+<div class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Quiz</th>
+<th>Lab</th>
+<th>Assignment</th>
+<th>Attendance</th>
+<th>Exam</th>
+<th>Grade</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="records"></tbody>
+</table>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let studentRecords = [];
+
+function compute() {
+
+    let name = document.getElementById("studentName").value.trim() || "No Name";
+    let inputs = document.querySelectorAll(".subject-grade");
+
+    let weights = [0.2,0.3,0.1,0.1,0.3];
+    let total = 0;
+    let data = [];
+
+    for (let i = 0; i < inputs.length; i++) {
+        let val = parseFloat(inputs[i].value) || 0;
+        total += val * weights[i];
+        data.push(val);
+    }
+
+    let final = Math.round(total);
+    let status = final >= 75 ? "Passed ✅" : "Failed ❌";
+
+    document.getElementById("final").innerText = `Final Grade: ${final}`;
+
+    studentRecords.unshift({ name, data, final, status });
+    display();
+
+    inputs.forEach(i => i.value = "");
+    document.getElementById("studentName").value = "";
+}
+
+function display() {
+    let out = "";
+
+    studentRecords.forEach((r, i) => {
+        out += `
+        <tr>
+            <td>${r.name}</td>
+            <td>${r.data[0]}</td>
+            <td>${r.data[1]}</td>
+            <td>${r.data[2]}</td>
+            <td>${r.data[3]}</td>
+            <td>${r.data[4]}</td>
+            <td><b>${r.final}</b></td>
+            <td>${r.status}</td>
+            <td><button class="del-btn" onclick="del(${i})">X</button></td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("records").innerHTML = out;
+}
+
+function del(i) {
+    studentRecords.splice(i, 1);
+    display();
+}
+
+</script>
+
+</body>
+</html>
